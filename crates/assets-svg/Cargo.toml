@@ -1,0 +1,9 @@
+[package]
+name = "__APP_CRATE_NAME__-assets-svg"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+bevy.workspace = true
+resvg.workspace = true
+serde.workspace = true

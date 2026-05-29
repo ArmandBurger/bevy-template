@@ -1,0 +1,14 @@
+[package]
+name = "__APP_CRATE_NAME__-views"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+bevy.workspace = true
+
+__APP_CRATE_NAME__-core.workspace = true
+__APP_CRATE_NAME__-haptics.workspace = true
+__APP_CRATE_NAME__-insets.workspace = true
+__APP_CRATE_NAME__-lifecycle.workspace = true
+__APP_CRATE_NAME__-states.workspace = true
+__APP_CRATE_NAME__-theme.workspace = true

@@ -1,0 +1,6 @@
+# Real AdMob unit IDs (gitignored, release-only).
+# Falls back to Google's public test IDs when this file is absent.
+adApplicationId={admob.application_id}
+adBannerUnitId={admob.banner_unit_id}
+adInterstitialUnitId={admob.interstitial_unit_id}
+adRewardedUnitId={admob.rewarded_unit_id}

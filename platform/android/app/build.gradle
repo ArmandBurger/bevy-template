@@ -1,0 +1,152 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+// Load release signing credentials from a git-ignored properties file.
+// Falls back gracefully when the file is missing so debug builds still
+// work for contributors without the keystore.
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+def hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+// Load real AdMob unit IDs from a git-ignored properties file. When
+// absent (any contributor without the file, all debug builds, CI), the
+// build falls back to Google's universal public test IDs. The file is
+// only populated on the machine producing the release AAB.
+def adsPropertiesFile = rootProject.file("ads.properties")
+def adsProperties = new Properties()
+def hasRealAdIds = adsPropertiesFile.exists()
+if (hasRealAdIds) {
+    adsProperties.load(new FileInputStream(adsPropertiesFile))
+}
+
+// Load AdMob test-device IDs from a git-ignored properties file. When
+// the file is present, real ad units serve test creatives to the listed
+// devices (AdMob policy: real-ad taps from developer devices = ban).
+// Absent file → empty resValue → no test devices, normal behavior.
+def testDevicesFile = rootProject.file("test-devices.properties")
+def testDeviceIds = ""
+if (testDevicesFile.exists()) {
+    def testDevicesProperties = new Properties()
+    testDevicesProperties.load(new FileInputStream(testDevicesFile))
+    testDeviceIds = testDevicesProperties['testDeviceIds'] ?: ""
+}
+
+// Google's universal public test IDs. Safe to commit; never serve real
+// ads, never charge. Used by defaultConfig (so debug builds are always
+// safe) and by release builds when ads.properties is missing.
+def testAdApplicationId  = "ca-app-pub-3940256099942544~3347511713"
+def testAdBannerId       = "ca-app-pub-3940256099942544/6300978111"
+def testAdInterstitialId = "ca-app-pub-3940256099942544/1033173712"
+def testAdRewardedId     = "ca-app-pub-3940256099942544/5224354917"
+
+// Version source-of-truth. Bumping `appVersionName` is the only edit
+// required for a new release; versionCode is derived to ensure a strict
+// monotonic mapping from semver to Play Store's required integer.
+def appVersionName = "__APP_VERSION__"
+def appVersionCode = computeVersionCode(appVersionName)
+
+static int computeVersionCode(String name) {
+    def parts = name.tokenize('.').collect { it as int }
+    def major = parts.size() > 0 ? parts[0] : 0
+    def minor = parts.size() > 1 ? parts[1] : 0
+    def patch = parts.size() > 2 ? parts[2] : 0
+    return major * 1_000_000 + minor * 1_000 + patch
+}
+
+android {
+    namespace 'com.example.bevytemplate'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.example.bevytemplate"
+        minSdk 26
+        targetSdk 36
+        versionCode appVersionCode
+        versionName appVersionName
+
+        manifestPlaceholders = [adMobApplicationId: testAdApplicationId]
+        resValue "string", "admob_banner_unit_id",       testAdBannerId
+        resValue "string", "admob_interstitial_unit_id", testAdInterstitialId
+        resValue "string", "admob_rewarded_unit_id",     testAdRewardedId
+        resValue "string", "admob_test_device_ids",      testDeviceIds
+
+        // need this otherwise it won't insert libc++_shared.so
+        externalNativeBuild {
+            cmake {
+                arguments "-DANDROID_STL=c++_shared"
+            }
+        }
+        // set up targets — arm64-v8a covers ~98% of devices; armeabi-v7a
+        // covers most of the remainder. x86/x86_64 dropped (Chromebooks
+        // and emulators only, <1% of real Play Store traffic).
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+    externalNativeBuild {
+        cmake {
+            path "CMakeLists.txt"
+        }
+    }
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
+            if (hasRealAdIds) {
+                manifestPlaceholders =
+                    [adMobApplicationId: adsProperties['adApplicationId']]
+                resValue "string", "admob_banner_unit_id",
+                    adsProperties['adBannerUnitId']
+                resValue "string", "admob_interstitial_unit_id",
+                    adsProperties['adInterstitialUnitId']
+                resValue "string", "admob_rewarded_unit_id",
+                    adsProperties['adRewardedUnitId']
+            }
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildFeatures {
+        prefab true
+    }
+    // The final part to insert libc++_shared.so only
+    packagingOptions {
+        exclude 'lib/*/libdummy.so'
+    }
+    sourceSets {
+        main {
+            res.srcDirs += files('../../../assets/android-res')
+        }
+    }
+}
+
+dependencies {
+
+    implementation libs.appcompat
+    implementation libs.material
+    implementation libs.games.activity
+    implementation libs.play.services.ads
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+}

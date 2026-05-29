@@ -1,0 +1,4 @@
+[package]
+name = "__APP_CRATE_NAME__-assets"
+version.workspace = true
+edition.workspace = true

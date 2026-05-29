@@ -1,0 +1,3 @@
+# AdMob test device IDs (gitignored, machine-local).
+# Real ad units serve test creatives to listed devices.
+testDeviceIds={admob.test_device_ids}

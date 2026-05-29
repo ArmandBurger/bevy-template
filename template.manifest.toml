@@ -1,0 +1,305 @@
+# Drives tools/configure/. Removed by SelfDestruct after first successful run.
+
+[placeholders]
+display_name      = "__APP_DISPLAY_NAME__"
+package_id        = "__APP_PACKAGE_ID__"
+package_path      = "__APP_PACKAGE_PATH__"
+crate_name        = "__APP_CRATE_NAME__"
+crate_name_snake       = "__APP_CRATE_NAME_SNAKE__"
+crate_name_upper_snake = "__APP_CRATE_NAME_UPPER_SNAKE__"
+version                = "__APP_VERSION__"
+
+# === Cargo.toml rewrites ===
+
+[[rewrites]]
+file         = "Cargo.toml"
+find         = "__APP_CRATE_NAME_SNAKE__"
+replace_from = "crate_name_snake"
+
+[[rewrites]]
+file         = "Cargo.toml"
+find         = "__APP_CRATE_NAME__"
+replace_from = "crate_name"
+
+[[rewrites]]
+file         = "Cargo.toml"
+find         = "__APP_VERSION__"
+replace_from = "version"
+
+# === Root sources ===
+
+[[rewrites]]
+file         = "src/main.rs"
+find         = "__APP_CRATE_NAME_SNAKE__"
+replace_from = "crate_name_snake"
+
+[[rewrites]]
+file         = "src/lib.rs"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+# === Per-crate doc comment + identifier touchups ===
+
+[[rewrites]]
+file         = "crates/ads/src/lib.rs"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+[[rewrites]]
+file         = "crates/assets/src/lib.rs"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+[[rewrites]]
+file         = "crates/core/src/app.rs"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+[[rewrites]]
+file         = "crates/core/src/app.rs"
+find         = "__APP_CRATE_NAME__"
+replace_from = "crate_name"
+
+[[rewrites]]
+file         = "crates/haptics/src/lib.rs"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+[[rewrites]]
+file         = "crates/lifecycle/src/lib.rs"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+[[rewrites]]
+file         = "crates/views/src/splash.rs"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+[[rewrites]]
+file         = "crates/views/src/home.rs"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+[[rewrites]]
+file         = "crates/windowing/src/lib.rs"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+# === Persistence DB paths ===
+
+[[rewrites]]
+file         = "crates/persistence/src/database.rs"
+find         = "com.example.bevytemplate"
+replace_from = "package_id"
+
+[[rewrites]]
+file         = "crates/persistence/src/database.rs"
+find         = "__APP_CRATE_NAME__"
+replace_from = "crate_name"
+
+# === Android JNI symbols (com_example_bevytemplate underscore form) ===
+
+[[rewrites]]
+file         = "crates/ads/src/android.rs"
+find         = "com_example_bevytemplate"
+replace_from = "package_id_jni"
+
+[[rewrites]]
+file         = "crates/insets/src/android.rs"
+find         = "com_example_bevytemplate"
+replace_from = "package_id_jni"
+
+[[rewrites]]
+file         = "crates/lifecycle/src/android.rs"
+find         = "com_example_bevytemplate"
+replace_from = "package_id_jni"
+
+[[rewrites]]
+file         = "crates/layout/src/android.rs"
+find         = "com_example_bevytemplate"
+replace_from = "package_id_jni"
+
+# === Android gradle + manifest + strings ===
+
+[[rewrites]]
+file         = "platform/android/app/build.gradle"
+find         = "com.example.bevytemplate"
+replace_from = "package_id"
+
+[[rewrites]]
+file         = "platform/android/app/build.gradle"
+find         = "__APP_VERSION__"
+replace_from = "version"
+
+[[rewrites]]
+file         = "platform/android/app/src/main/AndroidManifest.xml"
+find         = "__APP_CRATE_NAME_SNAKE__"
+replace_from = "crate_name_snake"
+
+[[rewrites]]
+file         = "platform/android/app/src/main/res/values/strings.xml"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+[[rewrites]]
+file         = "platform/android/settings.gradle"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+# === Java sources (will move via path_rename; rewrite the package statement at the new location after rename) ===
+
+[[rewrites]]
+file         = "platform/android/app/src/main/java/com/example/bevytemplate/MainActivity.java"
+find         = "__APP_CRATE_NAME_SNAKE__"
+replace_from = "crate_name_snake"
+
+# Note: the `package com.example.bevytemplate;` line in both .java files is
+# handled by re-resolving the find target after the path rename moves the
+# files. The configurator applies rewrites BEFORE path_renames (per the
+# engine's step order, subsystems first, then rewrites, then renames), so
+# these Java rewrites target the old `com/example/bevytemplate/` path while
+# it still exists.
+
+[[rewrites]]
+file         = "platform/android/app/src/main/java/com/example/bevytemplate/MainActivity.java"
+find         = "com.example.bevytemplate"
+replace_from = "package_id"
+
+[[rewrites]]
+file         = "platform/android/app/src/main/java/com/example/bevytemplate/AdsManager.java"
+find         = "com.example.bevytemplate"
+replace_from = "package_id"
+
+[[rewrites]]
+file         = "platform/android/app/src/main/java/com/example/bevytemplate/AdsManager.java"
+find         = "com_example_bevytemplate"
+replace_from = "package_id_jni"
+
+# === Assets that ship inside the APK ===
+
+[[rewrites]]
+file         = "assets/android-res/values/strings.xml"
+find         = "__APP_DISPLAY_NAME__"
+replace_from = "display_name"
+
+[[rewrites]]
+file         = "assets/android-res/values/themes.xml"
+find         = "__APP_CRATE_NAME_SNAKE__"
+replace_from = "crate_name_snake"
+
+# === Path renames (run after rewrites; Java package dir + any other) ===
+
+[[path_renames]]
+from = "platform/android/app/src/main/java/com/example/bevytemplate"
+to   = "platform/android/app/src/main/java/{package_path}"
+
+# === Generated files (only those whose `when` predicate matches) ===
+
+[[generated_files]]
+to       = "platform/android/keystore.properties"
+template = "templates/keystore.properties.in"
+when     = "always"
+
+[[generated_files]]
+to       = "platform/android/ads.properties"
+template = "templates/ads.properties.in"
+when     = "admob.application_id.is_some"
+
+[[generated_files]]
+to       = "platform/android/test-devices.properties"
+template = "templates/test-devices.properties.in"
+when     = "admob.test_device_ids.non_empty"
+
+# === Subsystem opt-outs ===
+
+# Soft co-requirements (not enforced by the configurator yet).
+#
+# The `when_disabled_strip_cargo_workspace_dep` and `when_disabled_strip_root_dep`
+# rules below only touch the workspace root `Cargo.toml` — they do not strip a
+# disabled subsystem's dep from individual crate Cargo.tomls. The following
+# in-crate dependencies will therefore break the build if the named subsystem
+# is disabled at configure time:
+#
+#   crates/views/Cargo.toml      requires `haptics` (buttons fire HapticEvent)
+#                                requires `theme`   (palette::brand colors)
+#   crates/states/Cargo.toml     requires `persistence`
+#                                (PrivacyGatePlugin reads PrivacyAcknowledgedAtSetting)
+#   crates/haptics/Cargo.toml    requires `persistence`
+#                                (HapticEvent::dispatch reads HapticsProfileSetting)
+#
+# Resolve before offering the corresponding subsystem opt-out: either strip the
+# dependent crate too, gate the coupling behind a Cargo feature, or accept the
+# constraint and document it for downstream developers.
+
+[[subsystems]]
+name = "audio"
+when_disabled_delete = [
+    "crates/audio",
+    "assets/sfx",
+]
+when_disabled_strip_cargo_workspace_member = "crates/audio"
+when_disabled_strip_cargo_workspace_dep    = "__APP_CRATE_NAME__-audio"
+when_disabled_strip_root_dep               = "__APP_CRATE_NAME__-audio"
+
+[[subsystems]]
+name = "haptics"
+when_disabled_delete = ["crates/haptics"]
+when_disabled_strip_cargo_workspace_member = "crates/haptics"
+when_disabled_strip_cargo_workspace_dep    = "__APP_CRATE_NAME__-haptics"
+when_disabled_strip_root_dep               = "__APP_CRATE_NAME__-haptics"
+
+[[subsystems]]
+name = "ads"
+when_disabled_delete = [
+    "crates/ads",
+    "platform/android/app/src/main/java/com/example/bevytemplate/AdsManager.java",
+    "platform/android/test-devices.properties",
+    "platform/android/ads.properties",
+]
+when_disabled_strip_cargo_workspace_member = "crates/ads"
+when_disabled_strip_cargo_workspace_dep    = "__APP_CRATE_NAME__-ads"
+when_disabled_strip_root_dep               = "__APP_CRATE_NAME__-ads"
+
+[[subsystems]]
+name = "persistence"
+when_disabled_delete = ["crates/persistence"]
+when_disabled_strip_cargo_workspace_member = "crates/persistence"
+when_disabled_strip_cargo_workspace_dep    = "__APP_CRATE_NAME__-persistence"
+when_disabled_strip_root_dep               = "__APP_CRATE_NAME__-persistence"
+
+[[subsystems]]
+name = "theme"
+when_disabled_delete = ["crates/theme"]
+when_disabled_strip_cargo_workspace_member = "crates/theme"
+when_disabled_strip_cargo_workspace_dep    = "__APP_CRATE_NAME__-theme"
+when_disabled_strip_root_dep               = "__APP_CRATE_NAME__-theme"
+
+[[bulk_rewrites]]
+glob = "**/*.{rs,toml,gradle,xml,java,sh,md}"
+find = "__APP_CRATE_NAME__"
+replace_from = "crate_name"
+exclude = ["target/**", ".git/**", "tools/configure/**", "docs/superpowers/**"]
+
+[[bulk_rewrites]]
+glob = "**/*.{rs,toml,gradle,xml,java,sh,md}"
+find = "__APP_CRATE_NAME_UPPER_SNAKE__"
+replace_from = "crate_name_upper_snake"
+exclude = ["target/**", ".git/**", "tools/configure/**", "docs/superpowers/**"]
+
+[[bulk_rewrites]]
+glob = "**/*.{rs,toml,gradle,xml,java,sh,md}"
+find = "__APP_CRATE_NAME_SNAKE__"
+replace_from = "crate_name_snake"
+exclude = ["target/**", ".git/**", "tools/configure/**", "docs/superpowers/**"]
+
+[[symlinks]]
+link = "platform/android/app/src/main/assets"
+target = "../../../../../assets"
+kind = "directory"
+
+[[subsystems]]
+name = "publisher"
+when_disabled_delete = [
+    "assets/branding/publisher.svg",
+    "crates/assets/src/brand.rs",
+]

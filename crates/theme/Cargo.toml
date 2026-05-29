@@ -1,0 +1,8 @@
+[package]
+name = "__APP_CRATE_NAME__-theme"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+bevy.workspace = true
+__APP_CRATE_NAME__-layout.workspace = true

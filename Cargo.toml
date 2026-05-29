@@ -1,0 +1,150 @@
+[workspace]
+members = [
+    ".",
+    "crates/ads",
+    "crates/asset_cache",
+    "crates/assets",
+    "crates/assets-svg",
+    "crates/audio",
+    "crates/core",
+    "crates/haptics",
+    "crates/insets",
+    "crates/layout",
+    "crates/lifecycle",
+    "crates/persistence",
+    "crates/states",
+    "crates/theme",
+    "crates/views",
+    "crates/windowing",
+]
+resolver = "3"
+
+[workspace.package]
+version = "__APP_VERSION__"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+# Always-on (infrastructure & always-present UI)
+__APP_CRATE_NAME__-core = { path = "crates/core" }
+__APP_CRATE_NAME__-haptics = { path = "crates/haptics" }
+__APP_CRATE_NAME__-insets = { path = "crates/insets" }
+__APP_CRATE_NAME__-lifecycle = { path = "crates/lifecycle" }
+__APP_CRATE_NAME__-assets-svg = { path = "crates/assets-svg" }
+__APP_CRATE_NAME__-persistence = { path = "crates/persistence" }
+__APP_CRATE_NAME__-theme = { path = "crates/theme" }
+__APP_CRATE_NAME__-states = { path = "crates/states" }
+__APP_CRATE_NAME__-views = { path = "crates/views" }
+__APP_CRATE_NAME__-layout = { path = "crates/layout" }
+__APP_CRATE_NAME__-assets = { path = "crates/assets" }
+__APP_CRATE_NAME__-asset-cache = { path = "crates/asset_cache" }
+__APP_CRATE_NAME__-ads = { path = "crates/ads" }
+__APP_CRATE_NAME__-audio = { path = "crates/audio" }
+__APP_CRATE_NAME__-windowing = { path = "crates/windowing" }
+
+
+# External Dependencies
+bevy = { version = "=0.18.1", default-features = false, features = [
+    # default_app expansion — base ECS / app loop / asset / state / log / window
+    "async_executor",
+    "bevy_asset",
+    "bevy_input_focus",
+    "bevy_log",
+    "bevy_state",
+    "bevy_window",
+    "custom_cursor",
+    "reflect_auto_register",
+
+    # default_platform expansion MINUS bevy_gilrs (no gamepad) MINUS sysinfo_plugin
+    "std",
+    "android-game-activity",
+    "android_shared_stdcxx",
+    "bevy_winit",
+    "default_font",
+    "multi_threaded",
+    "webgl2",
+    "x11",
+    "wayland",
+
+    # UI render surface (manual — skips common_api's animation / gizmos / mesh / hdr / png)
+    "bevy_ui",
+    "bevy_color",
+    "bevy_text",
+    "bevy_image",
+    "bevy_shader",
+    "bevy_camera",
+    "bevy_render",
+    "bevy_core_pipeline",
+    "bevy_ui_render",
+
+    # Audio — assets/sfx/*.ogg
+    "audio",
+
+    # Picking — UI only, skip mesh_picking / sprite_picking
+    "bevy_picking",
+    "ui_picking",
+
+    # External UI widgets — we use ui_widgets::observe
+    "experimental_bevy_ui_widgets",
+] }
+bevy_framepace = "=0.21.0"
+winit = { version = "=0.30.13", default-features = false }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.149"
+log = { version = "=0.4.29", features = [
+    "max_level_trace",
+    "release_max_level_info",
+] }
+crossbeam-channel = "=0.5.15"
+dirs = "=6.0.0"
+jni = "=0.22.4"
+ndk-context = "=0.1.1"
+anyhow = "=1.0.102"
+webbrowser = "=1.2.1"
+resvg = "=0.43.0"
+image = "=0.25.10"
+rusqlite = { version = "=0.32.1", features = ["bundled"] }
+strum = { version = "=0.26.3", features = ["derive"] }
+
+
+[package]
+name = "__APP_CRATE_NAME__"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "__APP_CRATE_NAME_SNAKE__"
+crate-type = ["lib", "cdylib"]
+
+[features]
+default = []
+
+[dependencies]
+bevy.workspace = true
+bevy_framepace.workspace = true
+log.workspace = true
+
+__APP_CRATE_NAME__-core.workspace = true
+__APP_CRATE_NAME__-states.workspace = true
+__APP_CRATE_NAME__-insets.workspace = true
+__APP_CRATE_NAME__-lifecycle.workspace = true
+__APP_CRATE_NAME__-asset-cache.workspace = true
+__APP_CRATE_NAME__-audio.workspace = true
+__APP_CRATE_NAME__-haptics.workspace = true
+__APP_CRATE_NAME__-ads.workspace = true
+__APP_CRATE_NAME__-persistence.workspace = true
+__APP_CRATE_NAME__-theme.workspace = true
+__APP_CRATE_NAME__-layout.workspace = true
+__APP_CRATE_NAME__-assets.workspace = true
+__APP_CRATE_NAME__-assets-svg.workspace = true
+__APP_CRATE_NAME__-views.workspace = true
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+__APP_CRATE_NAME__-windowing.workspace = true
+
+[profile.release]
+opt-level       = "s"
+lto             = true
+codegen-units   = 1
+strip           = true
+panic           = "abort"
