@@ -121,17 +121,21 @@ impl ScaffoldEngine {
                 );
             }
 
+            // Subsystem stripping runs before placeholder rewriting (see the
+            // step order in `apply`), so Cargo.toml still holds the raw
+            // `__APP_CRATE_NAME__-*` tokens at this point. Match those tokens
+            // verbatim instead of expanding them to the final crate name —
+            // expanding first would compare e.g. `mygame-audio` against a line
+            // that still reads `__APP_CRATE_NAME__-audio`, silently match
+            // nothing, and leave a dependency pointing at a just-deleted crate.
             if let Some(member) = &subsystem.when_disabled_strip_cargo_workspace_member {
-                let expanded = Self::expand_placeholders(member, choices, manifest);
-                Self::strip_cargo_workspace_member("Cargo.toml", &expanded)?;
+                Self::strip_cargo_workspace_member("Cargo.toml", member)?;
             }
             if let Some(dep) = &subsystem.when_disabled_strip_cargo_workspace_dep {
-                let expanded = Self::expand_placeholders(dep, choices, manifest);
-                Self::strip_cargo_workspace_dep("Cargo.toml", &expanded)?;
+                Self::strip_cargo_workspace_dep("Cargo.toml", dep)?;
             }
             if let Some(dep) = &subsystem.when_disabled_strip_root_dep {
-                let expanded = Self::expand_placeholders(dep, choices, manifest);
-                Self::strip_root_dep("Cargo.toml", &expanded)?;
+                Self::strip_root_dep("Cargo.toml", dep)?;
             }
         }
         Ok(())

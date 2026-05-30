@@ -278,19 +278,19 @@ when_disabled_strip_root_dep               = "__APP_CRATE_NAME__-theme"
 glob = "**/*.{rs,toml,gradle,xml,java,sh,md}"
 find = "__APP_CRATE_NAME__"
 replace_from = "crate_name"
-exclude = ["target/**", ".git/**", "tools/configure/**", "docs/superpowers/**"]
+exclude = ["target/**", ".git/**", "tools/configure/**", "docs/superpowers/**", "CLAUDE.md"]
 
 [[bulk_rewrites]]
 glob = "**/*.{rs,toml,gradle,xml,java,sh,md}"
 find = "__APP_CRATE_NAME_UPPER_SNAKE__"
 replace_from = "crate_name_upper_snake"
-exclude = ["target/**", ".git/**", "tools/configure/**", "docs/superpowers/**"]
+exclude = ["target/**", ".git/**", "tools/configure/**", "docs/superpowers/**", "CLAUDE.md"]
 
 [[bulk_rewrites]]
 glob = "**/*.{rs,toml,gradle,xml,java,sh,md}"
 find = "__APP_CRATE_NAME_SNAKE__"
 replace_from = "crate_name_snake"
-exclude = ["target/**", ".git/**", "tools/configure/**", "docs/superpowers/**"]
+exclude = ["target/**", ".git/**", "tools/configure/**", "docs/superpowers/**", "CLAUDE.md"]
 
 [[symlinks]]
 link = "platform/android/app/src/main/assets"

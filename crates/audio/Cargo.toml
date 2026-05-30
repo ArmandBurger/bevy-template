@@ -5,5 +5,3 @@ edition.workspace = true
 
 [dependencies]
 bevy.workspace = true
-__APP_CRATE_NAME__-asset-cache.workspace = true
-__APP_CRATE_NAME__-persistence.workspace = true
